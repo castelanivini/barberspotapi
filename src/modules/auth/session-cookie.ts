@@ -4,7 +4,7 @@ import { sessionCookieName } from './session.service.ts'
 export const sessionCookieOptions = {
   httpOnly: true,
   sameSite: 'strict' as const,
-  secure: process.env.COOKIE_SECURE === 'true',
+  secure: process.env.NODE_ENV === 'production' || process.env.COOKIE_SECURE === 'true',
   path: '/',
 }
 

@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "main": "src/server.ts",
+  "engines": {
+    "node": ">=24.12.0 <27"
+  },
   "scripts": {
+    "build": "prisma generate --config prisma7.config.ts && npm run typecheck",
+    "start": "node src/server.ts",
     "test": "node --env-file=.env --test test/accounts.test.ts",
     "dev": "node --env-file=.env --watch src/server.ts",
     "typecheck": "tsc"
