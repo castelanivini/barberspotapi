@@ -1,0 +1,83 @@
+// O comando prisma generate escreve aqui o cliente TypeScript que a API vai importar.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+// O provider define o tipo de banco. A URL de conexão vem de prisma7.config.ts.
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  admin
+  professional
+}
+
+model Account {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  age          Int
+  photo        String
+  passwordHash String
+  role         Role      @default(user)
+  sessions     Session[]
+  opensAt String? @db.VarChar(5)
+  closesAt String? @db.VarChar(5)
+  weekdays Int[] @default([1, 2, 3, 4, 5, 6, 7])
+  appointments Booking[] @relation("client")
+  schedule Booking[] @relation("professional")
+  daysOff DayOff[]
+
+  @@map("accounts")
+}
+
+model Session {
+  tokenHash String   @id
+  accountId Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("sessions")
+}
+
+model DayOff {
+  professionalId Int
+  date DateTime @db.Date
+  professional Account @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@id([professionalId, date])
+  @@map("days_off")
+}
+
+model Booking {
+  id Int @id @default(autoincrement())
+  startsAt DateTime @db.Timestamptz(3)
+  professionalId Int
+  clientId Int
+  professional Account @relation("professional", fields: [professionalId], references: [id], onDelete: Cascade)
+  client Account @relation("client", fields: [clientId], references: [id], onDelete: Cascade)
+  changes BookingChange[]
+
+  @@unique([professionalId, startsAt])
+  @@map("bookings")
+}
+
+model BookingChange {
+  id Int @id @default(autoincrement())
+  bookingId Int
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  previousStart DateTime @db.Timestamptz(3)
+  newStart DateTime @db.Timestamptz(3)
+  previousProfessional String
+  newProfessional String
+  read Boolean @default(false)
+
+  @@index([bookingId, read])
+  @@map("booking_changes")
+}
